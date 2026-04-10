@@ -1,0 +1,73 @@
+# Generic tests first as foundation,
+# singular tests only where a specific business rule
+# cannot be expressed well with generic tests.
+
+version: 2
+
+models:
+  - name: stg_orders
+    description: "Cleaned order header data from the raw ecommerce orders table."
+    columns:
+      - name: order_id
+        description: "Primary key of the order."
+        tests:
+          - not_null
+          - unique
+
+      - name: customer_id
+        description: "Foreign key to the customer who placed the order."
+        tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_customers')
+                field: customer_id
+
+  - name: stg_customers
+    description: "Cleaned customer data from the raw ecommerce customers table."
+    columns:
+      - name: customer_id
+        description: "Primary key of the customer record."
+        tests:
+          - not_null
+          - unique
+
+  - name: stg_order_items
+    description: "Cleaned order item data from the raw ecommerce order items table."
+    columns:
+      - name: order_id
+        description: "Foreign key to the related order."
+        tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_orders')
+                field: order_id
+
+      - name: product_id
+        description: "Foreign key to the purchased product."
+        tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_products')
+                field: product_id
+
+      - name: price
+        description: "Price of the order item excluding freight."
+        tests:
+          - not_null
+
+      - name: freight_value
+        description: "Freight or shipping cost assigned to the order item."
+        tests:
+          - not_null
+
+  - name: stg_products
+    description: "Cleaned product data from the raw ecommerce products table."
+    columns:
+      - name: product_id
+        description: "Primary key of the product."
+        tests:
+          - not_null
+          - unique

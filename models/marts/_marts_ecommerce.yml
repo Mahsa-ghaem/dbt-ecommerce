@@ -1,0 +1,106 @@
+# Marts layer: business-ready models for analytics and reporting.
+
+version: 2
+
+models:
+  - name: fct_order_items
+    description: "Fact table at order-item grain. Combines order item details with selected order and product attributes for analytics."
+    columns:
+      - name: order_id
+        description: "Identifier of the related order."
+        tests:
+          - not_null
+
+      - name: order_item_id
+        description: "Line number of the item within the order."
+        tests:
+          - not_null
+
+      - name: customer_id
+        description: "Customer who placed the order."
+        tests:
+          - not_null
+
+      - name: product_id
+        description: "Purchased product identifier."
+        tests:
+          - not_null
+
+      - name: price
+        description: "Item price excluding freight."
+        tests:
+          - not_null
+
+      - name: freight_value
+        description: "Freight or shipping value for the item."
+        tests:
+          - not_null
+
+  - name: dim_ecommerce_customers
+    description: "Customer dimension table used for analytics and reporting."
+    columns:
+      - name: customer_id
+        description: "Unique identifier of the customer record."
+        tests:
+          - not_null
+          - unique
+
+  - name: customer_revenue
+    description: "Aggregated model showing total number of orders and total revenue per customer."
+    columns:
+      - name: customer_id
+        description: "Customer identifier."
+        tests:
+          - not_null
+          - unique
+
+      - name: total_orders
+        description: "Number of distinct orders placed by the customer."
+        tests:
+          - not_null
+
+      - name: total_revenue
+        description: "Sum of item price and freight value across all orders of the customer."
+        tests:
+          - not_null
+
+  - name: product_revenue
+    description: "Aggregated model showing total orders and total revenue per product."
+    columns:
+      - name: product_id
+        description: "Product identifier."
+        tests:
+          - not_null
+          - unique
+
+      - name: product_category_name
+        description: "Category name of the product."
+
+      - name: total_orders
+        description: "Number of distinct orders containing the product."
+        tests:
+          - not_null
+
+      - name: total_revenue
+        description: "Sum of item price and freight value for the product."
+        tests:
+          - not_null
+
+  - name: monthly_revenue
+    description: "Aggregated model showing total orders and total revenue per month."
+    columns:
+      - name: order_month
+        description: "Month bucket derived from the order purchase timestamp."
+        tests:
+          - not_null
+          - unique
+
+      - name: total_revenue
+        description: "Total revenue generated in the month."
+        tests:
+          - not_null
+
+      - name: total_orders
+        description: "Number of distinct orders in the month."
+        tests:
+          - not_null
